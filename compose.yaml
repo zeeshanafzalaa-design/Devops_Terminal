@@ -1,0 +1,29 @@
+name: portal
+
+services:
+  portal:
+    build: .
+    image: portal:${IMAGE_TAG:-latest}
+    ports:
+      - "3000:3000"
+    environment:
+      DATA_DIR: /data
+      PORT: "3000"
+    volumes:
+      - portal-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  test:
+    build: .
+    image: portal:${IMAGE_TAG:-latest}
+    command: ["node", "--test"]
+    profiles: ["test"]
+
+volumes:
+  portal-data:
+    name: portal-data

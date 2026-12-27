@@ -1,0 +1,12 @@
+.git
+.github
+node_modules/
+data/
+reports/
+ci/
+receiver/
+*.pdf
+*.md
+test-report.json
+report*.xml
+.env

@@ -4,3 +4,5 @@ report.xml
 report-ci.json
 _site/
 __pycache__/
+data/
+reports/

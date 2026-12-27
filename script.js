@@ -1,18 +1,16 @@
 (function () {
   "use strict";
 
-  // localStorage can fail (private mode), so wrap it and fall back to memory.
-  var memory = {};
-  var safeStorage = {
-    getItem: function (k) {
-      try { return localStorage.getItem(k); } catch (e) { return memory[k] || null; }
-    },
-    setItem: function (k, v) {
-      memory[k] = v;
-      try { localStorage.setItem(k, v); } catch (e) { /* ignore */ }
-    }
-  };
-  var store = Portal.createStore(safeStorage);
+  // Submissions are kept on the server, in its data directory.
+  var items = [];
+  var API = "api/submissions";
+
+  function load() {
+    return fetch(API)
+      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function (data) { items = data; render(); })
+      .catch(function () { showFeedback("error", "Could not load submissions from the server."); });
+  }
 
   var form = document.getElementById("form");
   var feedback = document.getElementById("feedback");
@@ -51,7 +49,6 @@
   }
 
   function render() {
-    var items = store.list();
     var q = search.value.trim().toLowerCase();
     var shown = items.filter(function (s) {
       return !q || [s.name, s.reg_no, s.title].join(" ").toLowerCase().indexOf(q) !== -1;
@@ -63,7 +60,9 @@
       var del = el("button", "del", "×");
       del.title = "Delete submission";
       del.setAttribute("aria-label", "Delete submission");
-      del.addEventListener("click", function () { store.remove(s.id); render(); });
+      del.addEventListener("click", function () {
+        fetch(API + "/" + encodeURIComponent(s.id), { method: "DELETE" }).then(load);
+      });
 
       var link = el("a", "link", s.url);
       link.href = s.url;
@@ -93,21 +92,26 @@
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
     clearErrors();
-    var result = store.add({
+    var data = {
       name: form.elements.name.value,
       reg_no: form.elements.reg_no.value,
       title: form.elements.title.value,
       url: form.elements.url.value
-    });
-    if (!result.ok) {
-      showErrors(result.errors);
-      showFeedback("error", "Submission rejected. Please fix the highlighted fields.");
-      return;
-    }
-    form.reset();
-    showFeedback("success", "Submission saved successfully.");
-    render();
-    document.getElementById("submissions").scrollIntoView({ behavior: "smooth" });
+    };
+    fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json(); })
+      .then(function (result) {
+        if (!result.ok) {
+          showErrors(result.errors);
+          showFeedback("error", "Submission rejected. Please fix the highlighted fields.");
+          return;
+        }
+        form.reset();
+        showFeedback("success", "Submission saved successfully.");
+        document.getElementById("submissions").scrollIntoView({ behavior: "smooth" });
+        return load();
+      })
+      .catch(function () { showFeedback("error", "Could not reach the server."); });
   });
 
   form.addEventListener("input", function (ev) {
@@ -130,5 +134,5 @@
   });
 
   document.getElementById("year").textContent = new Date().getFullYear();
-  render();
+  load();
 })();

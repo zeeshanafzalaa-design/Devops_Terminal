@@ -93,8 +93,8 @@
         <div class="steps">
           <div class="card step"><span class="step-no">1</span><h3>Push code</h3><p class="muted">Every push to GitHub starts the CI pipeline.</p></div>
           <div class="card step"><span class="step-no">2</span><h3>Auto tests</h3><p class="muted">Three tests check valid, missing and invalid submissions.</p></div>
-          <div class="card step"><span class="step-no">3</span><h3>JSON report</h3><p class="muted">Results are sent to a local receiver as <code>test-report.json</code>.</p></div>
-          <div class="card step"><span class="step-no">4</span><h3>Deploy</h3><p class="muted">If all tests pass on main, the site is published to GitHub Pages.</p></div>
+          <div class="card step"><span class="step-no">3</span><h3>JSON report</h3><p class="muted">Jenkins runs the tests inside Docker containers.</p></div>
+          <div class="card step"><span class="step-no">4</span><h3>Deploy</h3><p class="muted">If all tests pass, Docker Compose deploys the portal.</p></div>
         </div>
       </div>
     </section>
@@ -104,7 +104,6 @@
     <div class="container">&copy; <span id="year"></span> Assignment Submission Portal &middot; Built for CSC418 DevOps</div>
   </footer>
 
-  <script src="portal.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
